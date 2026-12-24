@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { LayoutDashboard, Users, MessageSquare, Newspaper, LogOut } from "lucide-react";
-import { dictionary } from "@/lib/dictionary";
+import { requireAdminPage } from "@/lib/auth/admin";
+import { logoutAdmin } from "@/app/actions/auth";
+import WhatsAppNavLinks from "@/components/admin/whatsapp/WhatsAppNavLinks";
 
 export default async function AdminLayout({
   children,
@@ -10,9 +12,7 @@ export default async function AdminLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const isAr = locale === "ar";
-  // Hardcode english dictionary for admin panel simplicity or mix
-  const dict = locale === "ar" ? dictionary.ar : dictionary.en;
+  const user = await requireAdminPage(locale);
 
   const links = [
     { name: "Dashboard", href: `/${locale}/admin`, icon: LayoutDashboard },
@@ -42,9 +42,11 @@ export default async function AdminLayout({
               </Link>
             );
           })}
+          <WhatsAppNavLinks locale={locale} />
         </nav>
         <div className="p-4 border-t border-white/10">
-          <form action="/auth/logout" method="post">
+          <form action={logoutAdmin}>
+            <input type="hidden" name="locale" value={locale} />
             <button className="flex items-center gap-3 w-full px-4 py-3 rounded-lg hover:bg-rose-500/20 text-rose-300 transition-colors">
               <LogOut className="w-5 h-5" />
               <span className="font-medium text-sm">Logout</span>
@@ -59,8 +61,8 @@ export default async function AdminLayout({
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shadow-sm z-10">
           <h2 className="text-lg font-bold text-slate-800">Admin Control Panel</h2>
           <div className="flex items-center gap-4">
-            <div className="w-8 h-8 rounded-full bg-csps-gold text-csps-navy flex items-center justify-center font-bold text-sm">
-              A
+            <div className="w-8 h-8 rounded-full bg-csps-gold text-csps-navy flex items-center justify-center font-bold text-sm" title={user.email}>
+              {user.email.charAt(0).toUpperCase()}
             </div>
           </div>
         </header>

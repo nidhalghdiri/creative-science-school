@@ -1,8 +1,16 @@
 import { prisma } from "@/lib/prisma";
+import type { AdmissionApplication } from "@prisma/client";
+import { requireAdminPage } from "@/lib/auth/admin";
 import { Check, X, Eye, Clock } from "lucide-react";
 
-export default async function AdmissionsPage() {
-  let applications = [];
+export default async function AdmissionsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  await requireAdminPage((await params).locale);
+
+  let applications: AdmissionApplication[] = [];
   try {
     applications = await prisma.admissionApplication.findMany({
       orderBy: { createdAt: 'desc' }

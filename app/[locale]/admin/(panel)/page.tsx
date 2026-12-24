@@ -1,7 +1,14 @@
 import { Users, Mail, Newspaper, TrendingUp } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { requireAdminPage } from "@/lib/auth/admin";
 
-export default async function AdminDashboard() {
+export default async function AdminDashboard({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  await requireAdminPage((await params).locale);
+
   // We can fetch real stats from DB later. For now, we'll try to fetch or mock if it fails.
   let stats = {
     admissions: 0,

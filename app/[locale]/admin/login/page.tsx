@@ -1,7 +1,27 @@
 import { ShieldCheck } from "lucide-react";
-import { loginAdmin } from "@/app/actions/auth"; // We will create this
+import { loginAdmin } from "@/app/actions/auth";
 
-export default function AdminLogin() {
+const ERRORS: Record<string, { ar: string; en: string }> = {
+  InvalidCredentials: {
+    ar: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    en: "Incorrect email or password",
+  },
+  NotAllowed: {
+    ar: "هذا الحساب غير مصرح له بدخول لوحة الإدارة",
+    en: "This account is not allowed into the admin panel",
+  },
+};
+
+export default async function AdminLogin({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { locale } = await params;
+  const error = ERRORS[(await searchParams).error ?? ""];
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8 space-y-6 relative overflow-hidden">
@@ -16,6 +36,12 @@ export default function AdminLogin() {
         </div>
 
         <form action={loginAdmin} className="space-y-4 pt-4">
+          <input type="hidden" name="locale" value={locale} />
+          {error && (
+            <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              {locale === "ar" ? error.ar : error.en}
+            </p>
+          )}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
             <input 
