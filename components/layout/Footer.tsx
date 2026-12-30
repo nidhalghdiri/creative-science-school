@@ -132,6 +132,9 @@ export default function Footer({ locale }: { locale: string }) {
         {/* Bottom copyright */}
         <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
           <p>{dict.footer.legal}</p>
+          <Link href={`/${locale}/privacy`} className="hover:text-white transition-colors">
+            {locale === "ar" ? "سياسة الخصوصية" : "Privacy Policy"}
+          </Link>
           <p className="flex items-center gap-1">
             <span>{locale === "ar" ? "صُنعت بـ" : "Built with"}</span>
             <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
